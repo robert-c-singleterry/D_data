@@ -1,6 +1,6 @@
 # Description
 
-This project reads in output from MCNP6 (mctal file format in flux = particles/cm^2/MeV) and the Sato Coefficients for Dose (pGy/flux) with a mean and a standard deviation value for each energy, particle, organ, and gender.  There are sum reduce functions over energy, particle, organ, and gender along withthese combinations: energy/particle and energy/particle/organ.
+This project reads in output from MCNP6 (mctal file format in flux = particles/cm^2/MeV - F4 tallies) and the Sato Coefficients for Dose (pGy/flux) with a mean and a standard deviation value for each energy, particle, organ, and gender.  There are sum reduce functions over energy, particle, organ, and gender along with these combinations: energy/particle and energy/particle/organ.  There are accessors that get the dimension numbers for each dimension.
 
 # Objects Created
 
@@ -8,6 +8,12 @@ Objects created
 - D_Data
 
 Public functions
+- Generate_Data ( DIR, FILE, Tally_Num, debug )
+   * DIR      - char(len=*): the directory where the sato coefficient data exists
+   * FILE     - char(len=*): the MCTAL file name
+   * Tally_Num - ikind: The starting tally number for the tallies of interest in the MCTAL file
+   * debug     - logical: debug output flag
+   * Results   - logical: .true. if sucessful, .false. if not
 - get_Mean ( energy, particle, organ, gender )
    * energy   - ikind: the index of the energy
    * particle - ikind: the index of the particle
@@ -36,11 +42,17 @@ Public functions
    * Result - (statisatical_math_data_2): the sum reduction of the doses over energy and particles
 - get_Reduce_EPO ( )
    * Result - (statisatical_math_data_1): the sum reduction of the doses over energy, particles, and organs
+- get_Number_Energies ( )
+   * Results - ikind: The number of energies in that dimension
+- get_Number_Particles ( )
+   * Results - ikind: The number of particles in that dimension
+- get_Number_Organs ( )
+   * Results - ikind: The number of Organs in that dimension
+- get_Number_Genders ( )
+   * Results - ikind: The number of Genders in that dimension
 
 Public subroutines
-- Generate_D_Data ( CD, MD )
-   * CD - type(Coeff_Data): the Sato coefficient data
-   * MD - type(MCNP_Data): the MCNP6 flux (F4) data
+- none
 
 Public data
 - none
@@ -49,31 +61,31 @@ Public data
 
 ```fortran
 Use kind_parameters_mod
-Use coeff_data_mod
-Use mcnp_data_mod
 Use d_data_mod
 !
-Integer(KIND=ikind) :: energy, particle, organ, gender
+Integer(KIND=ikind) :: energy, particle, organ, gender, tally_num
 Real(KIND=rkind)    :: mean, std
 Character(LEN=1024) :: DIR, FILE
-Logical             :: debug = .false.
+Logical             :: Success, debug = .false.
 !
-Type ( Coeff_Data ) :: CD
-Type ( MCNP_Data )  :: MD
 Type ( D_Data )     :: DD
 !
 ! set/get file names of the mctal file and the coefficient directory
+! set the tally number base that defines the tallies in the MCTAL file
 !
-Call MD%Get_MCNP_Data ( FILE, 0_ikind, debug )
-Call CD%Get_Coeff_Data ( DIR, debug )
-Call DD%Generate_D_Data ( CD, MD )
+Success = DD%Generate_D_Data ( DIR, FILE. tally_num, debug )
 !
-energy   = 1_ikind
-particle = 1_ikind
-organ    = 1_ikind
-gender   = 1_ikind
-mean = DD%get_Mean(energy,particle,organ,gender)
-std  = DD%get_STD (energy,particle,organ,gender)
+If ( Success ) Then
+!
+   energy   = DD%get_Number_Energies  ()
+   particle = DD%get_Number_Particles ()
+   organ    = DD%get_Number_Organs    ()
+   gender   = DD%get_Number_Genders   ()
+!
+   mean = DD%get_Mean ( energy, particle, organ, gender )
+   std  = DD%get_STD  ( energy, particle, organ, gender )
+!
+End If
 ```
 
 # Called Objects
@@ -89,5 +101,4 @@ std  = DD%get_STD (energy,particle,organ,gender)
 
 # Left to do
 
-1. add cla_mod to test.f90
-2. creating accessors that make all indexes optional and Sum_Reduce() them if not there
+- none

@@ -1,10 +1,12 @@
 Program test
 !
   Use kind_parameters_mod
+  Use d_data_mod
+!
+  Use command_line_argument_data_mod
   Use statistical_math_data_mod
   Use coeff_data_mod
   Use mcnp_data_mod
-  Use d_data_mod
 !
   Implicit None
 !
@@ -14,16 +16,17 @@ Program test
   Real(KIND=rkind), Allocatable, Dimension(:,:)     :: A2M, A2S, B2M, B2S
   Real(KIND=rkind), Allocatable, Dimension(:,:,:,:) :: A4M, A4S, B4M, B4S, C4M, C4S, D4M, D4S, Mean, Std
   Character(LEN=1024)                               :: DIR, FILE, cp
-  Logical                                           :: debug = .true.
+  Logical                                           :: debug = .true., Success, Error
 !
-  Type ( Statistical_Math_Data_4 ) :: C, D
-  Type ( Statistical_Math_Data_3 ) :: T, Y
-  Type ( Statistical_Math_Data_2 ) :: B
-  Type ( Statistical_Math_Data_1 ) :: S, X
+  Type ( Statistical_Math_Data_4 )                  :: C, D
+  Type ( Statistical_Math_Data_3 )                  :: T, Y
+  Type ( Statistical_Math_Data_2 )                  :: B
+  Type ( Statistical_Math_Data_1 )                  :: S, X
 !
-  Type ( Coeff_Data ) :: CD
-  Type ( MCNP_Data )  :: MD
-  Type ( D_Data )     :: DD
+  Type ( Command_Line_Argument_Data )               :: CLAD
+  Type ( Coeff_Data )                               :: CD
+  Type ( MCNP_Data )                                :: MD
+  Type ( D_Data )                                   :: DD
 !
 ! GCR expected data
 !
@@ -48,50 +51,16 @@ Program test
 !
 ! Get coeff directory
 !
-  Call GET_COMMAND_ARGUMENT ( 1, DIR )
+  Error = CLAD%Command_Line_Argument ( 1, DIR )
 !
 ! Get MCTAL file
 !
-  Call GET_COMMAND_ARGUMENT ( 2, FILE )
+  Error = CLAD%Command_Line_Argument ( 2, FILE )
   ind = index ( trim(FILE), '.m' )
   bc = 0_ikind
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'gcr' ) bc = 1_ikind
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'spe' ) bc = 2_ikind
   If ( FILE(ind-3_ikind:ind-1_ikind) .eq. 'r00' ) bc = 3_ikind
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Read MCTAL file (MeV,particles/cm^2)
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
-  B = MD%get_Flux(CD)
-  Call B%get_Mean ( B2M )
-  Call B%get_STD  ( B2S )
-!
-! Tests for Get_MCNP_Data and get_Flux
-!
-  If ( Any ( absolute ( MD%get_Flux_Mean(), B2M ) ) ) Error Stop "Get_MCNP_Data and get_Flux Mean failed"
-  If ( Any ( absolute ( MD%get_Flux_STD (), B2S ) ) ) Error Stop "Get_MCNP_Data and get_Flux STD failed"
-!
-  If ( debug ) Then
-     Open ( newunit=LU, file='MD_Flux_EP.dat', status='replace' )
-     Do particle = 1, MD%get_Number_Particles()
-        Write (LU,7)
-        Do energy = 1, MD%get_Number_Energies(particle)
-           Write (LU,8) MD%get_ZAID(particle), MD%get_Energy(energy,particle),                                                                                    &
-                               MD%get_Flux_mean(energy,particle), B2M(energy,particle),                 MD%get_Flux_std (energy,particle), B2S(energy,particle),  &
-                .not. absolute(MD%get_Flux_mean(energy,particle), B2M(energy,particle)), .not. absolute(MD%get_Flux_std (energy,particle), B2S(energy,particle))
-        End Do
-        S = MD%get_Flux_Reduce_Energy()
-        Call S%get_mean(particle,mr1)
-        Call S%get_std (particle,sr1)
-        X = B%Sum_Reduce_21(.true.,.false.)
-        Call X%get_mean(particle,mr2)
-        Call X%get_std (particle,sr2)
-        Write (LU,9) MD%get_ZAID(particle), 'Total', mr1, mr2, sr1, sr2
-     End Do
-     Close ( unit=LU )
-  End If
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Read Coeff Data (MeV,[pSv|pGy|pGy]*cm^2)
@@ -134,6 +103,40 @@ Program test
   End If
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Read MCTAL file (MeV,particles/cm^2)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
+  B = MD%get_Flux(CD)
+  Call B%get_Mean ( B2M )
+  Call B%get_STD  ( B2S )
+!
+! Tests for Get_MCNP_Data and get_Flux
+!
+  If ( Any ( absolute ( MD%get_Flux_Mean(), B2M ) ) ) Error Stop "Get_MCNP_Data and get_Flux Mean failed"
+  If ( Any ( absolute ( MD%get_Flux_STD (), B2S ) ) ) Error Stop "Get_MCNP_Data and get_Flux STD failed"
+!
+  If ( debug ) Then
+     Open ( newunit=LU, file='MD_Flux_EP.dat', status='replace' )
+     Do particle = 1, MD%get_Number_Particles()
+        Write (LU,7)
+        Do energy = 1, MD%get_Number_Energies(particle)
+           Write (LU,8) MD%get_ZAID(particle), MD%get_Energy(energy,particle),                                                                                    &
+                               MD%get_Flux_mean(energy,particle), B2M(energy,particle),                 MD%get_Flux_std (energy,particle), B2S(energy,particle),  &
+                .not. absolute(MD%get_Flux_mean(energy,particle), B2M(energy,particle)), .not. absolute(MD%get_Flux_std (energy,particle), B2S(energy,particle))
+        End Do
+        S = MD%get_Flux_Reduce_Energy()
+        Call S%get_mean(particle,mr1)
+        Call S%get_std (particle,sr1)
+        X = B%Sum_Reduce_21(.true.,.false.)
+        Call X%get_mean(particle,mr2)
+        Call X%get_std (particle,sr2)
+        Write (LU,9) MD%get_ZAID(particle), 'Total', mr1, mr2, sr1, sr2
+     End Do
+     Close ( unit=LU )
+  End If
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Test dimensional values
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
@@ -151,7 +154,8 @@ Program test
 ! Generate Dose data (pGy)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call DD%Generate_Data ( CD, MD )
+  Success = DD%Generate_Data ( DIR, FILE, 0_ikind, debug )
+  If ( .not. Success ) Error Stop "DD%Generate_Data failed"
   D = CD%get_D() * MD%get_Flux(CD)
   Call D%get_Mean ( D4M )
   Call D%get_STD  ( D4S )
@@ -186,6 +190,19 @@ Program test
      End Do
      Close ( unit=LU )
   End If
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Test dimensional values
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  If ( DD%get_Number_Energies()  .ne. Size ( D4M, dim=1 ) ) Error Stop "DD number of energies are not equal to test value"
+!  If ( bc .eq. 2_ikind ) Then
+!     If ( DD%get_Number_Particles() .ne. 6                         ) Error Stop "DD number of particles are not equal to test value"
+!  Else
+  If ( DD%get_Number_Particles() .ne. Size ( D4M, dim=2 ) ) Error Stop "DD number of particles are not equal to test value"
+!  End If
+  If ( DD%get_Number_Organs()    .ne. Size ( D4M, dim=3 ) ) Error Stop "DD number of energies are not equal to test value"
+  If ( DD%get_Number_Genders()   .ne. Size ( D4M, dim=4 ) ) Error Stop "DD number of energies are not equal to test value"
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Single value tests in DD%D
