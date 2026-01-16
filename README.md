@@ -74,7 +74,7 @@ Type ( D_Data )     :: DD
 ! Get MCNP mctal file name ( FILE )
 ! Get the base tally number to get data from ( 0 means tally numbers < 1000, 1000 means tally numbers between 1000 and 2000, etc )
 !
-Success = DD%Generate_D_Data ( DIR, FILE. tally_num, debug )
+Success = DD%Generate_Data ( DIR, FILE. tally_num, debug )
 !
 If ( Success ) Then
 !
