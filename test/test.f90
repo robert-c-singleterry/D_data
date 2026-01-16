@@ -196,11 +196,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   If ( DD%get_Number_Energies()  .ne. Size ( D4M, dim=1 ) ) Error Stop "DD number of energies are not equal to test value"
-!  If ( bc .eq. 2_ikind ) Then
-!     If ( DD%get_Number_Particles() .ne. 6                         ) Error Stop "DD number of particles are not equal to test value"
-!  Else
   If ( DD%get_Number_Particles() .ne. Size ( D4M, dim=2 ) ) Error Stop "DD number of particles are not equal to test value"
-!  End If
   If ( DD%get_Number_Organs()    .ne. Size ( D4M, dim=3 ) ) Error Stop "DD number of energies are not equal to test value"
   If ( DD%get_Number_Genders()   .ne. Size ( D4M, dim=4 ) ) Error Stop "DD number of energies are not equal to test value"
 !

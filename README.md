@@ -70,8 +70,9 @@ Logical             :: Success, debug = .false.
 !
 Type ( D_Data )     :: DD
 !
-! set/get file names of the mctal file and the coefficient directory
-! set the tally number base that defines the tallies in the MCTAL file
+! Get the directory name of where the spreadsheets (csv) for each isotope is (Sato data)
+! Get MCNP mctal file name ( FILE )
+! Get the base tally number to get data from ( 0 means tally numbers < 1000, 1000 means tally numbers between 1000 and 2000, etc )
 !
 Success = DD%Generate_D_Data ( DIR, FILE. tally_num, debug )
 !
