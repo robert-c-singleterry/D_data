@@ -106,8 +106,8 @@ Program test
 ! Read MCTAL file (MeV,particles/cm^2)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call MD%Get_MCNP_Data ( FILE, CD, 0_ikind, debug )
-  B = MD%get_Flux(CD)
+  Call MD%Get_MCNP_Data ( FILE, 0_ikind, debug )
+  B = MD%get_Flux()
   Call B%get_Mean ( B2M )
   Call B%get_STD  ( B2S )
 !
@@ -156,7 +156,7 @@ Program test
 !
   Success = DD%Generate_Data ( DIR, FILE, 0_ikind, debug )
   If ( .not. Success ) Error Stop "DD%Generate_Data failed"
-  D = CD%get_D() * MD%get_Flux(CD)
+  D = CD%get_D() * MD%get_Flux()
   Call D%get_Mean ( D4M )
   Call D%get_STD  ( D4S )
 !

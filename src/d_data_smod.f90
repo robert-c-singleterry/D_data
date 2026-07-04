@@ -10,9 +10,9 @@ Contains
      Type ( Coeff_Data ) :: CD
      Type ( MCNP_Data )  :: MD
      Success = .false.
-     Call CD%Get_Coeff_Data ( DIR,                 debug )
-     Call MD%Get_MCNP_Data  ( FILE, CD, Tally_Num, debug )
-     DD%D = CD%get_D() * MD%get_Flux(CD)
+     Call CD%Get_Coeff_Data ( DIR,             debug )
+     Call MD%Get_MCNP_Data  ( FILE, Tally_Num, debug )
+     DD%D = CD%get_D() * MD%get_Flux()
      DD%D_set = .true.
      Success = DD%D_set
   End Procedure Generate_Data
