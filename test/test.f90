@@ -247,6 +247,8 @@ Program test
 !
 ! Do the statistical_math_4 calculations
 !
+  Allocate ( Mean, mold=B4M )
+  Allocate ( Std,  mold=B4M )
   Mean = B4M * A4M
   Where ( A4M .ne. 0.0_rkind  .and.  B4M .ne. 0.0_rkind )
      Std = Mean * SQRT ( (A4S/A4M)**2 + (B4S/B4M)**2 )
