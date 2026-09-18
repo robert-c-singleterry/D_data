@@ -5,14 +5,10 @@ Submodule ( d_data_mod ) d_data_smod
 Contains
 !
   Module Procedure Generate_Data
-     Use coeff_data_mod
-     Use mcnp_data_mod
-     Type ( Coeff_Data ) :: CD
-     Type ( MCNP_Data )  :: MD
      Success = .false.
-     Call CD%Get_Coeff_Data ( DIR,             debug )
-     Call MD%Get_MCNP_Data  ( FILE, Tally_Num, debug )
-     DD%D = CD%get_D() * MD%get_Flux()
+     Call DD%CD%Get_Coeff_Data ( DIR,             debug )
+     Call DD%MD%Get_MCNP_Data  ( FILE, Tally_Num, debug )
+     DD%D = DD%CD%get_D() * DD%MD%get_Flux()
      DD%D_set = .true.
      Success = DD%D_set
   End Procedure Generate_Data

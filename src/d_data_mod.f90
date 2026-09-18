@@ -4,6 +4,8 @@ Module d_data_mod
 !
   Use kind_parameters_mod
   Use statistical_math_data_mod
+  Use coeff_data_mod
+  Use mcnp_data_mod
 !
   Implicit None
 !
@@ -14,6 +16,8 @@ Module d_data_mod
 !
      Private
 !
+     Type ( Coeff_Data ), Public      :: CD
+     Type ( MCNP_Data ),  Public      :: MD
      Type ( Statistical_Math_Data_4 ) :: D
      Logical                          :: D_set = .false.
 !

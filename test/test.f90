@@ -156,7 +156,7 @@ Program test
 !
   Success = DD%Generate_Data ( DIR, FILE, 0_ikind, debug )
   If ( .not. Success ) Error Stop "DD%Generate_Data failed"
-  D = CD%get_D() * MD%get_Flux()
+  D = DD%CD%get_D() * DD%MD%get_Flux()
   Call D%get_Mean ( D4M )
   Call D%get_STD  ( D4S )
 !
@@ -167,12 +167,12 @@ Program test
 !
   If ( debug ) Then
      Open ( newunit=LU, file='DD_D_EPOG.dat', status='replace' )
-     Do gender = 1, CD%get_Number_Genders()
-        Do organ = 1, CD%get_Number_Organs()
+     Do gender = 1, DD%CD%get_Number_Genders()
+        Do organ = 1, DD%CD%get_Number_Organs()
            Write (LU,4)
-           Do particle = 1, MD%get_Number_Particles()
-              Do energy = 1, CD%get_Number_Energies(particle)
-                 Write (LU,2) CD%get_Gender_Name(gender), CD%get_Organ_Name(organ,gender), CD%get_Particle_Name(particle), MD%get_Energy(energy,particle),                                                        &
+           Do particle = 1, DD%MD%get_Number_Particles()
+              Do energy = 1, DD%CD%get_Number_Energies(particle)
+                 Write (LU,2) DD%CD%get_Gender_Name(gender), DD%CD%get_Organ_Name(organ,gender), DD%CD%get_Particle_Name(particle), DD%MD%get_Energy(energy,particle),                                                        &
                                      DD%get_Mean(energy,particle,organ,gender), D4M(energy,particle,organ,gender),                 DD%get_STD (energy,particle,organ,gender), D4S(energy,particle,organ,gender),  &
                       .not. absolute(DD%get_Mean(energy,particle,organ,gender), D4M(energy,particle,organ,gender)), .not. absolute(DD%get_STD (energy,particle,organ,gender), D4S(energy,particle,organ,gender))
               End Do
@@ -182,7 +182,7 @@ Program test
               Y = D%Sum_Reduce_43(.true.,.false.,.false.,.false.)
               Call Y%get_mean(particle,organ,gender,mr2)
               Call Y%get_std (particle,organ,gender,sr2)
-              Write (LU,3) CD%get_Gender_Name(gender), CD%get_Organ_Name(organ,gender), CD%get_Particle_Name(particle), 'Total', mr1, sr1, mr2, sr2
+              Write (LU,3) DD%CD%get_Gender_Name(gender), DD%CD%get_Organ_Name(organ,gender), DD%CD%get_Particle_Name(particle), 'Total', mr1, sr1, mr2, sr2
            End Do
            Write (LU,*)
         End Do
@@ -216,8 +216,8 @@ Program test
 !
 ! Get the MCNP fluxes EP
 !
-  A2M = MD%get_Flux_Mean()
-  A2S = MD%get_Flux_STD ()
+  A2M = DD%MD%get_Flux_Mean()
+  A2S = DD%MD%get_Flux_STD ()
 !
 ! Tests for A2M/S to B2M/S
 !
@@ -226,8 +226,8 @@ Program test
 !
 ! Get the Sato Coeffs
 !
-  B4M = CD%get_D_Mean()
-  B4S = CD%get_D_STD ()
+  B4M = DD%CD%get_D_Mean()
+  B4S = DD%CD%get_D_STD ()
 !
 ! Tests for C4M/S to B4M/S
 !
@@ -236,10 +236,10 @@ Program test
 !
 ! Convert the 2D A2M/S arrays to 4D A4M/S arrays
 !
-  Allocate ( A4M ( Size(A2M,dim=1), Size(A2M,dim=2), CD%get_Number_Organs(), CD%get_Number_Genders() ) )
-  Allocate ( A4S ( Size(A2S,dim=1), Size(A2S,dim=2), CD%get_Number_Organs(), CD%get_Number_Genders() ) )
-  Do gender = 1, CD%get_Number_Genders()
-     Do organ = 1, CD%get_Number_Organs()
+  Allocate ( A4M ( Size(A2M,dim=1), Size(A2M,dim=2), DD%CD%get_Number_Organs(), DD%CD%get_Number_Genders() ) )
+  Allocate ( A4S ( Size(A2S,dim=1), Size(A2S,dim=2), DD%CD%get_Number_Organs(), DD%CD%get_Number_Genders() ) )
+  Do gender = 1, DD%CD%get_Number_Genders()
+     Do organ = 1, DD%CD%get_Number_Organs()
         A4M(:,:,organ,gender) = A2M(:,:)
         A4S(:,:,organ,gender) = A2S(:,:)
      End Do
@@ -263,12 +263,12 @@ Program test
 !
   If ( debug ) Then
      Open ( newunit=LU, file='Compare_EPOG.dat', status='replace' )
-     Do gender = 1, CD%get_Number_Genders()
-        Do organ = 1, CD%get_Number_Organs()
+     Do gender = 1, DD%CD%get_Number_Genders()
+        Do organ = 1, DD%CD%get_Number_Organs()
            Write (LU,5)
-           Do particle = 1, MD%get_Number_Particles()
-              Do energy = 1, CD%get_Number_Energies(particle)
-                 Write (LU,2) CD%get_Gender_Name(gender), CD%get_Organ_Name(organ,gender), CD%get_Particle_Name(particle), MD%get_Energy(energy,particle),                                                         &
+           Do particle = 1, DD%MD%get_Number_Particles()
+              Do energy = 1, DD%CD%get_Number_Energies(particle)
+                 Write (LU,2) DD%CD%get_Gender_Name(gender), DD%CD%get_Organ_Name(organ,gender), DD%CD%get_Particle_Name(particle), DD%MD%get_Energy(energy,particle),                                                         &
                                      Mean(energy,particle,organ,gender), DD%get_Mean(energy,particle,organ,gender),                 Std(energy,particle,organ,gender), DD%get_STD (energy,particle,organ,gender),  &
                       .not. absolute(Mean(energy,particle,organ,gender), DD%get_Mean(energy,particle,organ,gender)), .not. absolute(Std(energy,particle,organ,gender), DD%get_STD (energy,particle,organ,gender))
               End Do
